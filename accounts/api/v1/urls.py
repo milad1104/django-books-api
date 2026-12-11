@@ -12,6 +12,6 @@ urlpatterns = [
 
     # Reset Password
 
-    path('reset-password', views.ResetPasswordView.as_view(), name='reset-password'),
+    path('reset-password/', views.ResetPasswordView.as_view(), name='reset-password'),
 
 ]
