@@ -10,7 +10,7 @@ from ...models import Book, Author
 
 class BooksViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
-    queryset = Book.objects.all()
+    queryset = Book.objects.prefetch_related('authors').order_by('-created_at')
     serializer_class = BooksSerializer
     pagination_class = CustomPagination
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
