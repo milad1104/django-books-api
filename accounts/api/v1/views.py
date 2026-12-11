@@ -1,7 +1,9 @@
 from rest_framework import generics, status
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import RegistrationSerializer,CustomTokenObtainPairSerializer
+from .serializers import RegistrationSerializer, CustomTokenObtainPairSerializer, ResetPasswordSerializer
+from ...models import User
 
 
 class RegistrationApiView(generics.GenericAPIView):
@@ -20,3 +22,25 @@ class RegistrationApiView(generics.GenericAPIView):
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
+
+
+class ResetPasswordView(generics.UpdateAPIView):
+    model = User
+    serializer_class = ResetPasswordSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_object(self):
+        obj = self.request.user
+        return obj
+
+    def update(self, request, *args, **kwargs):
+        user = self.get_object()
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            if not user.check_password(serializer.data.get('old_password')):
+                return Response({'old_password': 'Your old password is wrong'}, status=status.HTTP_400_BAD_REQUEST)
+            user.set_password(serializer.data.get('new_password'))
+            user.save()
+            return Response({'Detail': 'Your password has been updated!'}, status=status.HTTP_200_OK)
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
