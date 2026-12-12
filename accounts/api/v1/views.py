@@ -24,7 +24,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
 
 
-class ResetPasswordView(generics.UpdateAPIView):
+class ChangePasswordView(generics.UpdateAPIView):
     model = User
     serializer_class = ResetPasswordSerializer
     permission_classes = [IsAuthenticated]
